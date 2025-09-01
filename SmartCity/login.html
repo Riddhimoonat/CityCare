@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - City Care</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-green: #2e7d32;
+      --light-green: #4caf50;
+      --dark-green: #2d8a30; /* Lighter dark green */
+      --accent-green: #81c784;
+      --bg-green: #f1f8e9;
+    }
+    .credits-badge {
+      background-color: var(--accent-green);
+      color: var(--dark-green);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary-green': '#2e7d32',
+            'light-green': '#4caf50',
+            'dark-green': '#2d8a30', /* Lighter dark green */
+            'accent-green': '#81c784',
+            'bg-green': '#f1f8e9',
+          }
+        }
+      }
+    }
+  </script>
+  <script src="common.js"></script>
+</head>
+<body class="bg-bg-green flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md space-y-6 border-l-4 border-primary-green">
+    <div class="flex justify-center mb-4">
+      <img src="Screenshot_2025-04-30_003554-removebg-preview.png" alt="City Care Logo" class="h-16">
+    </div>
+    <h2 class="text-3xl font-bold text-center text-primary-green">Login</h2>
+
+    <input type="email" id="email" placeholder="Email" class="w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-green" required>
+    <input type="password" id="password" placeholder="Password" class="w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-green" required>
+
+    <button onclick="login()" class="w-full bg-primary-green text-white py-3 rounded-md hover:bg-light-green transition-colors">Login</button>
+
+    <p class="text-center text-sm">Don't have an account?
+      <a href="register.html" class="text-primary-green hover:text-light-green transition-colors">Register</a>
+    </p>
+  </div>
+
+  <script>
+    function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const storedUser = JSON.parse(localStorage.getItem('user'));
+
+      if (!storedUser || storedUser.email !== email || storedUser.password !== password) {
+        alert("Invalid Credentials!");
+        return;
+      }
+
+      // Save login session
+      localStorage.setItem('isLoggedIn', true);
+      localStorage.setItem('currentUserName', storedUser.name);
+
+      // Initialize credits if first login
+      if (!localStorage.getItem('userCredits')) {
+        localStorage.setItem('userCredits', '100'); // Start with 100 credits
+      }
+
+      window.location.href = 'index.html';
+    }
+  </script>
+
+</body>
+</html>

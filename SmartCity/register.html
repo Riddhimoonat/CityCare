@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register-Fix Your City</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+    
+</head>
+<body class="bg-green-50 flex items-center justify-center min-h-screen">
+
+  <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md space-y-6">
+    <h2 class="text-3xl font-bold text-center text-green-600">Register</h2>
+
+    <input type="text" id="name" placeholder="Full Name" class="w-full border p-3 rounded-md" required>
+    <input type="email" id="email" placeholder="Email" class="w-full border p-3 rounded-md" required>
+    <input type="password" id="password" placeholder="Password" class="w-full border p-3 rounded-md" required>
+    
+
+    <label for="aadhaar" class="block text-sm font-medium text-gray-700 mt-4">Aadhaar Number<span class="text-red-500">*</span></label>
+<input
+  type="text"
+  id="aadhaar"
+  name="aadhaar"
+  placeholder="XXXX XXXX XXXX"
+  maxlength="12"
+  pattern="\d{12}"
+  required
+  placeholder=""
+  class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500"
+/>
+<span id="aadhaarError" class="text-sm text-red-500 hidden">Aadhaar number must be exactly 12 digits.</span>
+
+
+
+
+    <button onclick="register()" class="w-full bg-green-600 text-white py-3 rounded-md hover:bg-green-700">Register</button>
+
+    <p class="text-center text-sm">Already have an account? 
+      <a href="login.html" class="text-green-500 hover:underline">Login</a>
+    </p>
+  </div>
+
+  <script>
+    function register() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const aadhaar = document.getElementById('aadhaar').value.trim();
+
+      if (!name || !email || !password || !aadhaar) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const user = { name, email, password, aadhaar };
+
+      localStorage.setItem('user', JSON.stringify(user));
+      alert("Registered Successfully! Please Login.");
+
+      window.location.href = 'login.html';
+    }
+  </script>
+
+
+
+
+</body>
+</html>

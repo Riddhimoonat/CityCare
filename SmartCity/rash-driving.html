@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City Care - Rash Driving Complaints</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <style>
+    .file-upload input[type="file"] {
+      display: none;
+    }
+
+    :root {
+      --primary-green: #2e7d32;
+      --light-green: #4caf50;
+      --dark-green: #2d8a30; /* Lighter dark green */
+      --accent-green: #81c784;
+      --bg-green: #f1f8e9;
+    }
+    .credits-badge {
+      background-color: var(--accent-green);
+      color: var(--dark-green);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary-green': '#2e7d32',
+            'light-green': '#4caf50',
+            'dark-green': '#2d8a30', /* Lighter dark green */
+            'accent-green': '#81c784',
+            'bg-green': '#f1f8e9',
+          }
+        }
+      }
+    }
+  </script>
+  <script src="common.js"></script>
+</head>
+
+<body class="bg-bg-green text-gray-800">
+
+<div class="max-w-7xl mx-auto p-4 space-y-10">
+
+   <!-- Top Navbar (Fixed) -->
+   <div class="fixed top-0 left-0 right-0 bg-dark-green text-white shadow-lg flex flex-col md:flex-row justify-between items-center px-4 md:px-8 py-3 z-50">
+    <div class="flex items-center mb-2 md:mb-0">
+      <img src="Screenshot_2025-04-30_003554-removebg-preview.png" alt="City Care Logo" class="h-12 md:h-14 w-auto">
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-2 md:gap-4">
+      <div class="credits-badge text-sm md:text-base">
+        <i class="ri-coin-line"></i>
+        <span id="userCredits">0</span> Credits
+      </div>
+      <div class="text-center md:text-right">
+        <h2 class="text-base md:text-lg font-bold text-white" id="userName">Welcome</h2>
+      </div>
+      <a href="#" onclick="logout()" class="bg-primary-green hover:bg-light-green text-white text-xs md:text-sm font-semibold py-1 px-3 md:py-2 md:px-4 rounded-md shadow-md transition">
+        Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- Spacer for fixed navbar -->
+  <div class="h-24 md:h-20"></div>
+
+  <!-- Hero Section -->
+  <div class="flex flex-col md:flex-row items-center justify-between bg-white rounded-xl shadow-lg p-6 border-l-4 border-primary-green">
+    <div class="space-y-4">
+      <h1 class="text-4xl font-bold text-dark-green leading-tight">
+        REPORT RASH DRIVING <br> INCIDENTS
+      </h1>
+      <p class="text-gray-600">Help make our roads safer by reporting dangerous driving behavior</p>
+    </div>
+    <div>
+      <img src="https://img.freepik.com/free-vector/traffic-concept-illustration_114360-1443.jpg" alt="Rash Driving" class="w-72 rounded-xl mt-6 md:mt-0">
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex flex-wrap justify-center gap-6">
+    <button onclick="showCamera()" class="flex flex-col items-center bg-white p-4 rounded-xl shadow-md w-32 hover:bg-accent-green transition-colors">
+      <i class="ri-camera-line text-3xl text-primary-green"></i>
+      <span class="mt-2 text-sm font-medium">Quick Pic</span>
+    </button>
+    <a href="index.html" class="flex flex-col items-center bg-white p-4 rounded-xl shadow-md w-32 hover:bg-accent-green transition-colors">
+      <i class="ri-home-line text-3xl text-primary-green"></i>
+      <span class="mt-2 text-sm font-medium">Home</span>
+    </a>
+    <a href="#" class="flex flex-col items-center bg-white p-4 rounded-xl shadow-md w-32 hover:bg-accent-green transition-colors">
+      <i class="ri-map-pin-5-line text-3xl text-primary-green"></i>
+      <span class="mt-2 text-sm font-medium text-center">Fetch Location</span>
+    </a>
+  </div>
+
+  <!-- CAMERA SECTION -->
+  <div id="cameraSection" class="hidden bg-white p-6 rounded-xl shadow-md mt-10 space-y-6 border-l-4 border-primary-green">
+    <h2 class="text-2xl font-semibold text-primary-green mb-4 text-center">Capture Evidence</h2>
+
+    <div class="flex flex-col md:flex-row items-center gap-6">
+      <div class="relative w-full max-w-md">
+        <video id="camera" autoplay playsinline class="rounded-lg border-4 border-accent-green w-full"></video>
+        <button id="switchCamera" class="absolute top-3 right-3 bg-dark-green bg-opacity-70 text-white p-2 rounded-full hover:bg-opacity-100 transition-colors">
+          <i class="ri-camera-switch-fill text-xl"></i>
+        </button>
+      </div>
+      <div id="locationDisplay" class="text-primary-green font-medium text-center"></div>
+    </div>
+
+    <div class="flex justify-center gap-6 mt-4">
+      <button onclick="capturePhoto()" class="bg-primary-green hover:bg-light-green text-white font-bold py-2 px-6 rounded-lg transition-colors">
+        Capture
+      </button>
+    </div>
+
+    <canvas id="canvas" class="hidden rounded-lg border-4 border-accent-green w-full max-w-md mt-4"></canvas>
+
+    <!-- After capture -->
+    <div id="afterCaptureSection" class="hidden space-y-4">
+      <textarea id="imageDescription" placeholder="Describe the rash driving incident..." class="w-full border rounded-md p-3 mt-4 focus:outline-none focus:ring-2 focus:ring-primary-green"></textarea>
+
+      <button onclick="submitCapturedReport()" class="w-full bg-primary-green hover:bg-light-green text-white font-bold py-3 rounded-lg mt-4 transition-colors">
+        Submit Evidence
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Report Form and My Reports -->
+  <div class="flex flex-col lg:flex-row gap-8">
+
+    <!-- Report Form -->
+    <div class="flex-1 bg-white p-6 rounded-xl shadow-md space-y-4 border-l-4 border-primary-green">
+      <h2 class="text-2xl font-semibold mb-4 text-primary-green">Report Rash Driving</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" id="vehicleModel" placeholder="Vehicle Model (e.g., Honda City, Maruti Swift)" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" />
+        <input type="text" id="licensePlate" placeholder="License Plate Number" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" />
+      </div>
+
+      <input type="text" id="driverDescription" placeholder="Driver Description (optional)" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="text" id="location" placeholder="Location of Incident" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" />
+        <input type="datetime-local" id="incidentDateTime" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" />
+      </div>
+
+      <textarea id="incidentDescription" placeholder="Describe the rash driving behavior in detail..." class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green" rows="4"></textarea>
+
+      <label class="file-upload flex items-center bg-accent-green bg-opacity-30 p-3 rounded-md cursor-pointer hover:bg-opacity-50 transition-colors">
+        <input type="file" id="evidenceFile" accept="image/*,video/*" />
+        <img class="profile-image w-6 h-6 mr-2" src="https://cdn-icons-png.flaticon.com/512/747/747545.png" alt="upload" />
+        <span>Upload Photo/Video Evidence</span>
+      </label>
+
+      <select id="incidentSeverity" class="w-full border rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-primary-green">
+        <option value="">Select Severity Level</option>
+        <option value="Low">Low - Minor traffic violations</option>
+        <option value="Medium">Medium - Dangerous driving</option>
+        <option value="High">High - Extremely dangerous behavior</option>
+        <option value="Critical">Critical - Caused accident or near-miss</option>
+      </select>
+
+      <button onclick="submitReport()" class="w-full bg-primary-green text-white py-3 rounded-md hover:bg-light-green transition-colors">Submit Report</button>
+    </div>
+
+    <!-- My Reports -->
+    <div class="flex-1 bg-white p-6 rounded-xl shadow-md space-y-6 border-l-4 border-primary-green">
+      <h3 class="text-2xl font-semibold text-primary-green mb-4">My Rash Driving Reports</h3>
+
+      <div id="reportsContainer" class="space-y-4">
+        <!-- Reports will be populated here -->
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark-green text-gray-200 mt-16">
+  <div class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+    <!-- About Section -->
+    <div>
+      <h3 class="text-xl font-semibold text-white mb-4">City Care</h3>
+      <p class="text-sm">
+        Empowering citizens to report, track, and resolve city issues. Together, we build a better community.
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h3 class="text-xl font-semibold text-white mb-4">Quick Links</h3>
+      <ul class="space-y-2">
+        <li><a href="index.html" class="hover:text-accent-green transition-colors">Home</a></li>
+        <li><a href="rash-driving.html" class="hover:text-accent-green transition-colors">Rash Driving</a></li>
+        <li><a href="#" class="hover:text-accent-green transition-colors">Track Reports</a></li>
+        <li><a href="#" class="hover:text-accent-green transition-colors">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <!-- Social Links -->
+    <div>
+      <h3 class="text-xl font-semibold text-white mb-4">Follow Us</h3>
+      <div class="flex space-x-4">
+        <a href="#" class="hover:text-accent-green transition-colors text-2xl"><i class="ri-facebook-circle-fill"></i></a>
+        <a href="#" class="hover:text-accent-green transition-colors text-2xl"><i class="ri-instagram-fill"></i></a>
+        <a href="#" class="hover:text-accent-green transition-colors text-2xl"><i class="ri-twitter-x-fill"></i></a>
+        <a href="#" class="hover:text-accent-green transition-colors text-2xl"><i class="ri-linkedin-box-fill"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="border-t border-green-700 mt-8">
+    <p class="text-center text-sm text-gray-300 py-4">
+      © 2025 City Care. All rights reserved.
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Check login status
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!checkLogin()) return;
+  });
+
+  // Global variables for camera handling
+  let currentStream = null;
+  let facingMode = 'user'; // Start with front camera ('user' = front, 'environment' = back)
+
+  function showCamera() {
+    const cameraSection = document.getElementById('cameraSection');
+    cameraSection.classList.remove('hidden');
+
+    // Initialize camera
+    startCamera();
+
+    // Add event listener for camera switch button
+    document.getElementById('switchCamera').addEventListener('click', switchCamera);
+  }
+
+  function startCamera() {
+    const video = document.getElementById('camera');
+
+    // Stop any existing stream
+    if (currentStream) {
+      currentStream.getTracks().forEach(track => {
+        track.stop();
+      });
+    }
+
+    // Set up camera constraints
+    const constraints = {
+      video: { facingMode: facingMode }
+    };
+
+    // Get camera stream
+    if (navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia(constraints)
+        .then(function (stream) {
+          currentStream = stream;
+          video.srcObject = stream;
+        })
+        .catch(function (error) {
+          console.error('Camera error:', error);
+          alert('Camera access error: ' + error.message);
+        });
+    }
+  }
+
+  function switchCamera() {
+    // Toggle between front and back camera
+    facingMode = facingMode === 'user' ? 'environment' : 'user';
+
+    // Restart camera with new facing mode
+    startCamera();
+  }
+
+  function capturePhoto() {
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+    const video = document.getElementById('camera');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.classList.remove('hidden');
+
+    document.getElementById('afterCaptureSection').classList.remove('hidden');
+
+    // Hide the camera switch button after capture
+    document.getElementById('switchCamera').style.display = 'none';
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function (position) {
+        const latitude = position.coords.latitude.toFixed(5);
+        const longitude = position.coords.longitude.toFixed(5);
+
+        const locationDisplay = document.getElementById('locationDisplay');
+        locationDisplay.innerHTML = `📍 Location: ${latitude}°, ${longitude}°`;
+
+        localStorage.setItem('capturedLat', latitude);
+        localStorage.setItem('capturedLng', longitude);
+
+      }, function (error) {
+        console.error('Error fetching location:', error);
+        alert('Unable to fetch location. Please allow location access.');
+      });
+    } else {
+      console.error('Geolocation not supported');
+      alert('Geolocation is not supported by this browser.');
+    }
+  }
+
+  function submitCapturedReport() {
+    const description = document.getElementById('imageDescription').value;
+    const lat = localStorage.getItem('capturedLat');
+    const lng = localStorage.getItem('capturedLng');
+
+    if (!description || !lat || !lng) {
+      alert('Please complete all fields.');
+      return;
+    }
+
+    // Get existing reports or initialize empty array
+    let reports = JSON.parse(localStorage.getItem('rashDrivingReports')) || [];
+
+    // Add new report
+    reports.push({
+      id: Date.now(),
+      type: 'quick',
+      description: description,
+      location: `${lat}°, ${lng}°`,
+      date: new Date().toISOString(),
+      status: 'Pending'
+    });
+
+    // Save back to localStorage
+    localStorage.setItem('rashDrivingReports', JSON.stringify(reports));
+
+    // Add credits and show success message
+    const newCredits = addCredits(25);
+    alert(`Report submitted successfully!\n\nYou earned 25 credits! Total credits: ${newCredits}`);
+
+    // Update credits display
+    displayCredits();
+
+    // Update reports display
+    displayReports();
+
+    // Reset camera section
+    document.getElementById('cameraSection').classList.add('hidden');
+    document.getElementById('afterCaptureSection').classList.add('hidden');
+    document.getElementById('canvas').classList.add('hidden');
+    document.getElementById('imageDescription').value = '';
+    document.getElementById('switchCamera').style.display = 'block';
+
+    // Stop the camera stream
+    if (currentStream) {
+      currentStream.getTracks().forEach(track => {
+        track.stop();
+      });
+      currentStream = null;
+    }
+  }
+
+  function submitReport() {
+    const vehicleModel = document.getElementById('vehicleModel').value;
+    const licensePlate = document.getElementById('licensePlate').value;
+    const driverDescription = document.getElementById('driverDescription').value;
+    const location = document.getElementById('location').value;
+    const incidentDateTime = document.getElementById('incidentDateTime').value;
+    const incidentDescription = document.getElementById('incidentDescription').value;
+    const incidentSeverity = document.getElementById('incidentSeverity').value;
+
+    // Basic validation
+    if (!vehicleModel || !licensePlate || !location || !incidentDateTime || !incidentDescription || !incidentSeverity) {
+      alert('Please fill all required fields.');
+      return;
+    }
+
+    // Get existing reports or initialize empty array
+    let reports = JSON.parse(localStorage.getItem('rashDrivingReports')) || [];
+
+    // Add new report
+    reports.push({
+      id: Date.now(),
+      type: 'detailed',
+      vehicleModel: vehicleModel,
+      licensePlate: licensePlate,
+      driverDescription: driverDescription,
+      location: location,
+      incidentDateTime: incidentDateTime,
+      description: incidentDescription,
+      severity: incidentSeverity,
+      date: new Date().toISOString(),
+      status: 'Pending'
+    });
+
+    // Save back to localStorage
+    localStorage.setItem('rashDrivingReports', JSON.stringify(reports));
+
+    // Add credits and show success message
+    const newCredits = addCredits(25);
+    alert(`Report submitted successfully!\n\nYou earned 25 credits! Total credits: ${newCredits}`);
+
+    // Update credits display
+    displayCredits();
+
+    // Update reports display
+    displayReports();
+
+    // Reset form
+    document.getElementById('vehicleModel').value = '';
+    document.getElementById('licensePlate').value = '';
+    document.getElementById('driverDescription').value = '';
+    document.getElementById('location').value = '';
+    document.getElementById('incidentDateTime').value = '';
+    document.getElementById('incidentDescription').value = '';
+    document.getElementById('incidentSeverity').value = '';
+  }
+
+  function displayReports() {
+    const reportsContainer = document.getElementById('reportsContainer');
+    const reports = JSON.parse(localStorage.getItem('rashDrivingReports')) || [];
+
+    if (reports.length === 0) {
+      reportsContainer.innerHTML = '<p class="text-gray-500 text-center">No reports submitted yet.</p>';
+      return;
+    }
+
+    reportsContainer.innerHTML = '';
+
+    // Sort reports by date (newest first)
+    reports.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    reports.forEach(report => {
+      const reportDate = new Date(report.date).toLocaleDateString();
+      let reportContent = '';
+
+      if (report.type === 'detailed') {
+        reportContent = `
+          <div class="flex gap-4 items-center p-4 border border-gray-200 rounded-lg hover:bg-accent-green hover:bg-opacity-10 transition-colors">
+            <div class="flex-shrink-0">
+              <div class="w-12 h-12 bg-accent-green bg-opacity-30 rounded-full flex items-center justify-center">
+                <i class="ri-car-line text-2xl text-primary-green"></i>
+              </div>
+            </div>
+            <div class="flex-grow">
+              <h4 class="font-semibold">${report.vehicleModel} - ${report.licensePlate}</h4>
+              <p class="text-sm text-gray-500">${reportDate}</p>
+              <p class="text-sm mt-1">${report.description.substring(0, 100)}${report.description.length > 100 ? '...' : ''}</p>
+              <div class="flex items-center mt-2">
+                <span class="text-xs px-2 py-1 rounded-full ${getStatusColor(report.status)} text-white">${report.status}</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-red-100 text-red-800 ml-2">${report.severity}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        reportContent = `
+          <div class="flex gap-4 items-center p-4 border border-gray-200 rounded-lg hover:bg-accent-green hover:bg-opacity-10 transition-colors">
+            <div class="flex-shrink-0">
+              <div class="w-12 h-12 bg-accent-green bg-opacity-30 rounded-full flex items-center justify-center">
+                <i class="ri-camera-line text-2xl text-primary-green"></i>
+              </div>
+            </div>
+            <div class="flex-grow">
+              <h4 class="font-semibold">Quick Report</h4>
+              <p class="text-sm text-gray-500">${reportDate}</p>
+              <p class="text-sm mt-1">${report.description.substring(0, 100)}${report.description.length > 100 ? '...' : ''}</p>
+              <div class="flex items-center mt-2">
+                <span class="text-xs px-2 py-1 rounded-full ${getStatusColor(report.status)} text-white">${report.status}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      reportsContainer.innerHTML += reportContent;
+    });
+  }
+
+  function getStatusColor(status) {
+    switch (status) {
+      case 'Pending':
+        return 'bg-yellow-500';
+      case 'In Progress':
+        return 'bg-primary-green';
+      case 'Resolved':
+        return 'bg-light-green';
+      default:
+        return 'bg-gray-400';
+    }
+  }
+
+  // Load reports on page load
+  displayReports();
+</script>
+
+</body>
+</html>
